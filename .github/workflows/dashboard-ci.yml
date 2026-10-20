@@ -1,0 +1,63 @@
+# Dashboard CI — runs on every push and pull request.
+#
+# What it verifies:
+#   - tsc typecheck (strict mode)
+#   - eslint (flat config)
+#   - vitest component tests
+#   - next build (production compile)
+#
+# The build step is the only one that produces a real artifact; it verifies
+# that the routes, the Tailwind config, and the Next.js App Router layout
+# all compile together as a single coherent application.
+
+name: dashboard-ci
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - "dashboard/**"
+      - ".github/workflows/dashboard-ci.yml"
+  pull_request:
+    paths:
+      - "dashboard/**"
+      - ".github/workflows/dashboard-ci.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: dashboard
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test -- --run
+
+      - name: Production build
+        run: npm run build
+        env:
+          # The build embeds NEXT_PUBLIC_* at compile time. Any sane value
+          # will do for CI since the build does not reach the backend.
+          NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:8000

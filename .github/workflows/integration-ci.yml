@@ -1,0 +1,150 @@
+# Integration CI — Playwright E2E + OpenAPI contract drift.
+#
+# What it verifies:
+#   - The dashboard drives the real backend in a real browser (Chromium).
+#   - The backend's OpenAPI schema matches the checked-in snapshot.
+#
+# This job is heavier than the other two; it starts two processes and
+# downloads a Chromium binary. It is scoped so that it only runs when a
+# relevant path has changed, so most pushes only run backend-ci and
+# dashboard-ci.
+
+name: integration-ci
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - "backend/**"
+      - "dashboard/**"
+      - "tests/**"
+      - ".github/workflows/integration-ci.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - "dashboard/**"
+      - "tests/**"
+      - ".github/workflows/integration-ci.yml"
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      # Backend environment
+      APP_ENV: testing
+      SECRET_KEY: "ci-secret-key-not-for-production-only-this-run-0123456789abcdef"
+      DATABASE_URL: "sqlite:///./ci_test.db"
+      CORS_ORIGINS: "http://127.0.0.1:3000"
+      LOG_LEVEL: WARNING
+      # Raised limits so the E2E suite can register accounts freely.
+      LOGIN_RATE_LIMIT_ATTEMPTS: "1000"
+      REGISTER_RATE_LIMIT_ATTEMPTS: "1000"
+      # Dashboard environment
+      NEXT_PUBLIC_API_BASE_URL: "http://127.0.0.1:8000"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+
+      - name: Install backend
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,ml]"
+
+      - name: Init database and admin user
+        working-directory: backend
+        run: |
+          python scripts/init_db.py
+          ADMIN_PASSWORD="admin-password-1234" \
+            python scripts/seed_admin.py \
+              --email admin@example.com \
+              --name "Admin"
+
+      - name: Start backend
+        working-directory: backend
+        run: |
+          nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 \
+            > /tmp/backend.log 2>&1 &
+          echo "Waiting for backend..."
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8000/api/v1/health >/dev/null; then
+              echo "Backend up after ${i}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Backend did not start"
+          cat /tmp/backend.log
+          exit 1
+
+      - name: Install dashboard
+        working-directory: dashboard
+        run: |
+          npm ci
+          cp .env.example .env.local 2>/dev/null || true
+          echo "NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000" > .env.local
+
+      - name: Start dashboard
+        working-directory: dashboard
+        run: |
+          nohup npm run dev > /tmp/dashboard.log 2>&1 &
+          echo "Waiting for dashboard..."
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:3000/login >/dev/null; then
+              echo "Dashboard up after ${i}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Dashboard did not start"
+          cat /tmp/dashboard.log
+          exit 1
+
+      - name: Install Playwright
+        working-directory: tests/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E
+        working-directory: tests/e2e
+        run: npm test
+
+      - name: Contract drift
+        working-directory: tests/contract
+        run: |
+          python regenerate_snapshot.py
+          python -m pytest test_openapi_drift.py -v
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: tests/e2e/playwright-report/
+          retention-days: 7
+
+      - name: Upload backend log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-log
+          path: /tmp/backend.log
+          retention-days: 7

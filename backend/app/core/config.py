@@ -34,7 +34,6 @@ from app.core.constants import (
     REGISTER_RATE_LIMIT_WINDOW_SECONDS,
 )
 
-
 _KNOWN_PLACEHOLDER_SECRETS: frozenset[str] = frozenset(
     {
         "",

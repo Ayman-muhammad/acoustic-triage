@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.constants import AuditAction, Role
@@ -34,8 +35,6 @@ from app.db.repositories.users import UserRepository
 from app.models.audit_event import AuditEvent
 from app.models.refresh_token import RefreshToken
 from app.models.user import User
-from sqlalchemy.orm import Session
-
 
 logger = logging.getLogger("app.services.auth")
 
