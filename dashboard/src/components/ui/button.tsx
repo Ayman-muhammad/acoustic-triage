@@ -66,11 +66,15 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {loading ? (
           <Spinner />
         ) : iconLeft ? (
-          <span aria-hidden className="inline-flex">{iconLeft}</span>
+          <span aria-hidden className="inline-flex">
+            {iconLeft}
+          </span>
         ) : null}
         <span>{children}</span>
         {!loading && iconRight ? (
-          <span aria-hidden className="inline-flex">{iconRight}</span>
+          <span aria-hidden className="inline-flex">
+            {iconRight}
+          </span>
         ) : null}
       </button>
     );

@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { LayoutDashboard } from "lucide-react";
 
-import { FadeIn } from "@/components/motion/fade-in";
-import { StaggerItem, StaggerList } from "@/components/motion/stagger-list";
+import { KpiCard } from "@/components/feedback/kpi-card";
+import { PageHeader } from "@/components/layout/page-header";
+import { RevealOnScroll } from "@/components/motion/reveal-on-scroll";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -26,85 +28,73 @@ export default async function OverviewPage() {
 
   let devicePage: Page<Device> | null = null;
   let obsPage: CursorPage<Observation> | null = null;
-  let loadError: string | null = null;
 
   try {
     [devicePage, obsPage] = await Promise.all([
       devices.list(ctx, { limit: 50 }).catch(() => null),
       observations.list(ctx, { limit: 200 }).catch(() => null)
     ]);
-  } catch (err) {
-    loadError = err instanceof Error ? err.message : "Unable to load data";
+  } catch {
+    // Non-fatal: cards show 0 when the call fails.
   }
 
-  const recent = obsPage?.items.slice(0, 10) ?? [];
   const allRecent = obsPage?.items ?? [];
+  const recent = allRecent.slice(0, 10);
   const deviceCount = devicePage?.meta.total ?? 0;
+  const goodQuality = allRecent.filter((o) => o.quality_state === "good").length;
+  const flagged = allRecent.filter(
+    (o) => o.quality_state === "degraded" || o.quality_state === "invalid"
+  ).length;
 
   return (
     <div className="space-y-6">
-      <FadeIn>
-        <header>
-          <h1 className="text-2xl font-semibold tracking-tight text-fg">
-            Overview
-          </h1>
-          <p className="text-sm text-fg-muted">
-            Current state of the acoustic monitoring platform.
-          </p>
-        </header>
-      </FadeIn>
+      <PageHeader
+        title="Overview"
+        description="Current state of the acoustic monitoring platform."
+        icon={LayoutDashboard}
+        tone="primary"
+      />
 
-      {loadError ? (
-        <p className="rounded-md border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger">
-          {loadError}
-        </p>
-      ) : null}
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <RevealOnScroll delay={0.0}>
+          <KpiCard
+            label="Devices"
+            value={deviceCount}
+            imageSrc="/images/kpi/devices.svg"
+            imageAlt="Devices"
+            tone="info"
+          />
+        </RevealOnScroll>
+        <RevealOnScroll delay={0.05}>
+          <KpiCard
+            label="Observations"
+            value={allRecent.length}
+            imageSrc="/images/kpi/observations.svg"
+            imageAlt="Observations"
+          />
+        </RevealOnScroll>
+        <RevealOnScroll delay={0.10}>
+          <KpiCard
+            label="Good quality"
+            value={goodQuality}
+            tone="success"
+            imageSrc="/images/kpi/quality.svg"
+            imageAlt="Quality"
+          />
+        </RevealOnScroll>
+        <RevealOnScroll delay={0.15}>
+          <KpiCard
+            label="Flagged"
+            value={flagged}
+            tone="warning"
+            hint="Degraded or invalid quality"
+            imageSrc="/images/kpi/system.svg"
+            imageAlt="Flagged"
+          />
+        </RevealOnScroll>
+      </section>
 
-      <StaggerList>
-        <section
-          className="grid grid-cols-1 gap-4 md:grid-cols-3"
-          aria-label="Summary metrics"
-        >
-          <StaggerItem>
-            <Card>
-              <CardBody>
-                <p className="text-xs uppercase tracking-wide text-fg-muted">
-                  Registered devices
-                </p>
-                <p className="mt-1 text-3xl font-semibold tabular-nums tracking-tight text-fg">
-                  {deviceCount}
-                </p>
-              </CardBody>
-            </Card>
-          </StaggerItem>
-          <StaggerItem>
-            <Card>
-              <CardBody>
-                <p className="text-xs uppercase tracking-wide text-fg-muted">
-                  Observations (recent page)
-                </p>
-                <p className="mt-1 text-3xl font-semibold tabular-nums tracking-tight text-fg">
-                  {allRecent.length}
-                </p>
-              </CardBody>
-            </Card>
-          </StaggerItem>
-          <StaggerItem>
-            <Card>
-              <CardBody>
-                <p className="text-xs uppercase tracking-wide text-fg-muted">
-                  System status
-                </p>
-                <p className="mt-1 text-3xl font-semibold tracking-tight text-fg">
-                  <Badge tone="success">Ready</Badge>
-                </p>
-              </CardBody>
-            </Card>
-          </StaggerItem>
-        </section>
-      </StaggerList>
-
-      <FadeIn delay={0.1}>
+      <RevealOnScroll delay={0.20}>
         <Card>
           <CardHeader>
             <CardTitle>Observation volume</CardTitle>
@@ -120,9 +110,9 @@ export default async function OverviewPage() {
             )}
           </CardBody>
         </Card>
-      </FadeIn>
+      </RevealOnScroll>
 
-      <FadeIn delay={0.15}>
+      <RevealOnScroll delay={0.25}>
         <Card>
           <CardHeader>
             <CardTitle>Recent observations</CardTitle>
@@ -185,7 +175,7 @@ export default async function OverviewPage() {
             )}
           </CardBody>
         </Card>
-      </FadeIn>
+      </RevealOnScroll>
     </div>
   );
 }

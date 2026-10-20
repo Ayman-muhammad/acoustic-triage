@@ -6,6 +6,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { FlowRibbon } from "@/components/feedback/flow-ribbon";
+import { useToast } from "@/components/feedback/toast-provider";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
@@ -29,7 +31,7 @@ interface Props {
 export function TransitionForm({ observationId, currentStatus }: Props) {
   const router = useRouter();
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
+  const toast = useToast();
 
   const {
     register,
@@ -48,21 +50,34 @@ export function TransitionForm({ observationId, currentStatus }: Props) {
 
   async function onSubmit(values: FormValues) {
     setSubmitError(null);
-    setSuccess(false);
     try {
       await apiFetch(`/api/v1/triage/observation/${observationId}/transition`, {
         method: "POST",
         body: { status: values.status, notes: values.notes ?? "" },
         csrf: readCsrfToken()
       });
-      setSuccess(true);
+      toast.show({
+        tone: "success",
+        title: "Transition recorded",
+        description: `Status is now ${values.status}.`
+      });
       reset({ status: "in_review", notes: "" });
       router.refresh();
     } catch (err) {
       if (err instanceof ApiRequestError) {
         setSubmitError(`${err.code}: ${err.message}`);
+        toast.show({
+          tone: "error",
+          title: "Transition failed",
+          description: err.message
+        });
       } else {
         setSubmitError("Transition failed.");
+        toast.show({
+          tone: "error",
+          title: "Transition failed",
+          description: "An unexpected error occurred."
+        });
       }
     }
   }
@@ -77,40 +92,40 @@ export function TransitionForm({ observationId, currentStatus }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-      <div>
-        <Label htmlFor="status">New status</Label>
-        <Select id="status" {...register("status")}>
-          <option value="in_review">in_review</option>
-          <option value="reviewed">reviewed</option>
-          <option value="escalated">escalated</option>
-          <option value="dismissed">dismissed</option>
-        </Select>
-        {errors.status ? (
-          <p className="mt-1 text-xs text-danger">{errors.status.message}</p>
+    <>
+      <FlowRibbon active={isSubmitting} tone="success" label="Transitioning" />
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+        <div>
+          <Label htmlFor="status">New status</Label>
+          <Select id="status" {...register("status")}>
+            <option value="in_review">in_review</option>
+            <option value="reviewed">reviewed</option>
+            <option value="escalated">escalated</option>
+            <option value="dismissed">dismissed</option>
+          </Select>
+          {errors.status ? (
+            <p className="mt-1 text-xs text-danger">{errors.status.message}</p>
+          ) : null}
+        </div>
+
+        <div>
+          <Label htmlFor="notes">Notes (optional)</Label>
+          <Textarea id="notes" {...register("notes")} />
+        </div>
+
+        {submitError ? (
+          <p
+            role="alert"
+            className="rounded-md border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-danger"
+          >
+            {submitError}
+          </p>
         ) : null}
-      </div>
 
-      <div>
-        <Label htmlFor="notes">Notes (optional)</Label>
-        <Textarea id="notes" {...register("notes")} />
-      </div>
-
-      {submitError ? (
-        <p role="alert" className="rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-xs text-danger">
-          {submitError}
-        </p>
-      ) : null}
-
-      {success ? (
-        <p role="status" className="rounded-md border border-success/30 bg-success/5 px-3 py-2 text-xs text-success">
-          Transition recorded.
-        </p>
-      ) : null}
-
-      <Button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? "Recording..." : "Record transition"}
-      </Button>
-    </form>
+        <Button type="submit" loading={isSubmitting}>
+          {isSubmitting ? "Recording" : "Record transition"}
+        </Button>
+      </form>
+    </>
   );
 }

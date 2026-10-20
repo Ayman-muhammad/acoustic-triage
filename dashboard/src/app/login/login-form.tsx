@@ -6,6 +6,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { FlowRibbon } from "@/components/feedback/flow-ribbon";
+import { useToast } from "@/components/feedback/toast-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,6 +24,7 @@ type FormValues = z.infer<typeof schema>;
 export function LoginForm() {
   const router = useRouter();
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const toast = useToast();
   const {
     register,
     handleSubmit,
@@ -32,64 +35,82 @@ export function LoginForm() {
     setSubmitError(null);
     try {
       await auth.login(values.email, values.password);
+      toast.show({
+        tone: "success",
+        title: "Signed in",
+        description: "Welcome back."
+      });
       router.replace("/overview");
       router.refresh();
     } catch (err) {
       if (err instanceof ApiRequestError) {
         setSubmitError(err.message);
+        toast.show({
+          tone: "error",
+          title: "Sign in failed",
+          description: err.message
+        });
       } else {
         setSubmitError("Unable to sign in. Please try again.");
+        toast.show({
+          tone: "error",
+          title: "Sign in failed",
+          description: "An unexpected error occurred."
+        });
       }
     }
   }
 
   return (
-    <form
-      method="post"
-      onSubmit={handleSubmit(onSubmit)}
-      className="space-y-4"
-      noValidate
-    >
-      <div>
-        <Label htmlFor="email">Email</Label>
-        <Input
-          id="email"
-          type="email"
-          autoComplete="username"
-          invalid={!!errors.email}
-          {...register("email")}
-        />
-        {errors.email ? (
-          <p className="mt-1 text-xs text-danger">{errors.email.message}</p>
+    <>
+      <FlowRibbon active={isSubmitting} tone="primary" label="Signing in" />
+      <form
+        method="post"
+        onSubmit={handleSubmit(onSubmit)}
+        className="space-y-4"
+        noValidate
+      >
+        <div>
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="username"
+            invalid={!!errors.email}
+            {...register("email")}
+          />
+          {errors.email ? (
+            <p className="mt-1 text-xs text-danger">{errors.email.message}</p>
+          ) : null}
+        </div>
+
+        <div>
+          <Label htmlFor="password">Password</Label>
+          <Input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            invalid={!!errors.password}
+            {...register("password")}
+          />
+          {errors.password ? (
+            <p className="mt-1 text-xs text-danger">{errors.password.message}</p>
+          ) : null}
+        </div>
+
+        {submitError ? (
+          <p
+            role="alert"
+            className="rounded-md border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-danger"
+          >
+            {submitError}
+          </p>
         ) : null}
-      </div>
 
-      <div>
-        <Label htmlFor="password">Password</Label>
-        <Input
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          invalid={!!errors.password}
-          {...register("password")}
-        />
-        {errors.password ? (
-          <p className="mt-1 text-xs text-danger">{errors.password.message}</p>
-        ) : null}
-      </div>
-
-      {submitError ? (
-        <p
-          role="alert"
-          className="rounded-md border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-danger"
-        >
-          {submitError}
-        </p>
-      ) : null}
-
-      <Button type="submit" loading={isSubmitting} size="lg" className="w-full">
-        {isSubmitting ? "Signing in" : "Sign in"}
-      </Button>
-    </form>
+        <Button type="submit" loading={isSubmitting} size="lg" className="w-full">
+          {isSubmitting ? "Signing in" : "Sign in"}
+        </Button>
+      </form>
+    </>
   );
 }

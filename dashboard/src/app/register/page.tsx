@@ -1,5 +1,8 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { AuthHeroPanel } from "@/components/motion/auth-hero-panel";
+import { HeroImage } from "@/components/motion/hero-image";
 import { getSession } from "@/lib/auth/session";
 
 import { RegisterForm } from "./register-form";
@@ -10,42 +13,56 @@ export default async function RegisterPage() {
 
   return (
     <div className="flex min-h-screen bg-canvas">
-      <aside className="hidden w-1/2 flex-col justify-between bg-navy p-10 text-navy-fg lg:flex">
-        <div className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-          A-Triage
-        </div>
-        <div>
-          <p className="text-2xl font-semibold leading-tight">
-            Create an account.
-            <br />
-            Start reviewing observations.
-          </p>
-          <p className="mt-3 max-w-sm text-sm text-navy-fg/70">
-            New accounts are created with read-only access. A supervisor can
-            promote your account if you need write access.
-          </p>
-        </div>
-        <div className="text-xs text-navy-fg/50">
-          &copy; A-Triage · Research prototype
-        </div>
-      </aside>
-      <div className="flex w-full items-center justify-center p-6 lg:w-1/2">
-        <div className="w-full max-w-sm">
+      <div className="flex w-full flex-col items-center justify-center px-6 py-10 lg:w-[55%]">
+        <div className="w-full max-w-md">
+          <div className="mb-6 h-48 sm:h-56">
+            <HeroImage
+              src="/images/nurse-login.jpg"
+              alt="Illustration of a nurse in a clinical setting"
+              caption="Illustrative image — not a real clinician or patient"
+            />
+          </div>
+
           <div className="mb-6">
-            <h1 className="text-xl font-semibold text-fg">Create an account</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-fg">
+              Create an account
+            </h1>
             <p className="mt-1 text-sm text-fg-muted">
-              Fill in the form below. Password must be at least 12 characters.
+              New accounts are created with read-only access. A supervisor
+              can promote your account if you need write access.
             </p>
           </div>
+
           <RegisterForm />
+
           <p className="mt-6 text-center text-sm text-fg-muted">
             Already have an account?{" "}
-            <a href="/login" className="text-primary hover:underline">
+            <Link href="/login" className="text-primary hover:underline">
               Sign in
-            </a>
+            </Link>
           </p>
         </div>
       </div>
+
+      <aside className="relative hidden w-[45%] overflow-hidden lg:block">
+        <AuthHeroPanel
+          imageSrc="/images/auth-hero.jpg"
+          imageAlt="Abstract illustration of a clinical setting"
+          title={
+            <>
+              Start reviewing
+              <br />
+              observations.
+            </>
+          }
+          description={
+            <>
+              Every action is audited. Every score is labeled for what it is.
+              For Research 
+            </>
+          }
+        />
+      </aside>
     </div>
   );
 }

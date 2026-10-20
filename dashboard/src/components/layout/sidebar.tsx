@@ -9,6 +9,7 @@ import {
   Settings as SettingsIcon,
   ShieldAlert
 } from "lucide-react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -35,9 +36,24 @@ export function Sidebar({ role }: { role: "admin" | "nurse" | "viewer" }) {
   const pathname = usePathname();
 
   return (
-    <aside className="flex h-full w-60 flex-col bg-navy text-navy-fg">
+    <aside
+      className="flex h-full w-60 flex-col text-navy-fg"
+      style={{
+        // Soft vertical gradient so the sidebar has depth without noise.
+        background:
+          "linear-gradient(180deg, var(--color-navy) 0%, oklch(18% 0.04 260) 100%)"
+      }}
+    >
       <div className="flex h-14 items-center gap-2 px-5">
-        <Activity className="h-5 w-5" aria-hidden />
+        <div
+          className="flex h-7 w-7 items-center justify-center rounded-md"
+          style={{
+            background:
+              "linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%)"
+          }}
+        >
+          <Activity className="h-4 w-4 text-white" aria-hidden />
+        </div>
         <span className="text-sm font-semibold tracking-tight">A-Triage</span>
       </div>
 
@@ -61,12 +77,24 @@ export function Sidebar({ role }: { role: "admin" | "nurse" | "viewer" }) {
               aria-current={isActive ? "page" : undefined}
             >
               {isActive ? (
-                <span
+                <motion.span
                   aria-hidden
-                  className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-pill bg-primary"
+                  layoutId="sidebar-active"
+                  className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full"
+                  style={{
+                    background:
+                      "linear-gradient(180deg, var(--color-primary) 0%, var(--color-accent) 100%)"
+                  }}
+                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                 />
               ) : null}
-              <Icon className="h-4 w-4" aria-hidden />
+              <Icon
+                className={cn(
+                  "h-4 w-4",
+                  isActive ? "text-primary-glow" : ""
+                )}
+                aria-hidden
+              />
               {item.label}
             </Link>
           );

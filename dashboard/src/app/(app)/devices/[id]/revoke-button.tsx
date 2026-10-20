@@ -3,39 +3,56 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { FlowRibbon } from "@/components/feedback/flow-ribbon";
+import { useToast } from "@/components/feedback/toast-provider";
 import { Button } from "@/components/ui/button";
-import { ApiRequestError } from "@/lib/api/client";
-import { apiFetch } from "@/lib/api/client";
+import { ApiRequestError, apiFetch } from "@/lib/api/client";
 import { readCsrfToken } from "@/lib/utils/csrf";
 
 export function RevokeButton({ deviceId }: { deviceId: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
 
   async function handleRevoke() {
     if (!window.confirm("Revoke this device? This cannot be undone.")) return;
     setBusy(true);
-    setError(null);
     try {
       await apiFetch(`/api/v1/devices/${deviceId}/revoke`, {
         method: "POST",
         csrf: readCsrfToken()
       });
+      toast.show({
+        tone: "success",
+        title: "Device revoked",
+        description: "The device's API key no longer authenticates."
+      });
       router.refresh();
     } catch (err) {
-      setError(err instanceof ApiRequestError ? err.message : "Revoke failed");
+      if (err instanceof ApiRequestError) {
+        toast.show({
+          tone: "error",
+          title: "Revoke failed",
+          description: err.message
+        });
+      } else {
+        toast.show({
+          tone: "error",
+          title: "Revoke failed",
+          description: "An unexpected error occurred."
+        });
+      }
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <div className="flex flex-col items-end gap-2">
-      <Button variant="danger" onClick={handleRevoke} disabled={busy}>
-        {busy ? "Revoking..." : "Revoke device"}
+    <>
+      <FlowRibbon active={busy} tone="danger" label="Revoking" />
+      <Button variant="danger" onClick={handleRevoke} loading={busy}>
+        {busy ? "Revoking" : "Revoke device"}
       </Button>
-      {error ? <p className="text-xs text-danger">{error}</p> : null}
-    </div>
+    </>
   );
 }

@@ -26,7 +26,10 @@ export function THead({
 }: HTMLAttributes<HTMLTableSectionElement>) {
   return (
     <thead
-      className={cn("border-b border-border bg-surface-alt", className)}
+      className={cn(
+        "border-b border-border-strong bg-surface-alt",
+        className
+      )}
       {...rest}
     />
   );
@@ -36,7 +39,15 @@ export function TBody({
   className,
   ...rest
 }: HTMLAttributes<HTMLTableSectionElement>) {
-  return <tbody className={className} {...rest} />;
+  return (
+    <tbody
+      className={cn(
+        "[&_tr:nth-child(even)]:bg-surface-alt/40",
+        className
+      )}
+      {...rest}
+    />
+  );
 }
 
 export function TR({
@@ -48,7 +59,7 @@ export function TR({
       className={cn(
         "border-b border-border last:border-b-0",
         "transition-colors duration-instant ease-standard",
-        "hover:bg-surface-hover",
+        "hover:bg-primary-soft/40",
         className
       )}
       {...rest}

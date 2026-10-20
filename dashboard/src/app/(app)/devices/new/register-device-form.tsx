@@ -7,13 +7,10 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { FlowRibbon } from "@/components/feedback/flow-ribbon";
+import { useToast } from "@/components/feedback/toast-provider";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle
-} from "@/components/ui/card";
+import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiRequestError, apiFetch } from "@/lib/api/client";
@@ -31,6 +28,7 @@ type Created = Device & { api_key: string };
 export function RegisterDeviceForm() {
   const [created, setCreated] = useState<Created | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const toast = useToast();
   const {
     register,
     handleSubmit,
@@ -50,11 +48,26 @@ export function RegisterDeviceForm() {
         csrf: readCsrfToken()
       });
       setCreated(result);
+      toast.show({
+        tone: "success",
+        title: "Device registered",
+        description: `Copy the API key now. It will not be shown again.`
+      });
     } catch (err) {
       if (err instanceof ApiRequestError) {
         setSubmitError(`${err.code}: ${err.message}`);
+        toast.show({
+          tone: "error",
+          title: "Registration failed",
+          description: err.message
+        });
       } else {
         setSubmitError("Unable to register device.");
+        toast.show({
+          tone: "error",
+          title: "Registration failed",
+          description: "An unexpected error occurred."
+        });
       }
     }
   }
@@ -99,41 +112,45 @@ export function RegisterDeviceForm() {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      className="max-w-lg space-y-4 rounded-lg border border-border bg-surface p-6 shadow-sm"
-      noValidate
-    >
-      <div>
-        <Label htmlFor="name">Name</Label>
-        <Input
-          id="name"
-          aria-invalid={errors.name ? "true" : "false"}
-          {...register("name")}
-        />
-        {errors.name ? (
-          <p className="mt-1 text-xs text-danger">{errors.name.message}</p>
+    <>
+      <FlowRibbon active={isSubmitting} tone="primary" label="Registering" />
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="max-w-lg space-y-4 rounded-lg border border-border bg-surface p-6 shadow-sm"
+        noValidate
+      >
+        <div>
+          <Label htmlFor="name">Name</Label>
+          <Input
+            id="name"
+            aria-invalid={errors.name ? "true" : "false"}
+            invalid={!!errors.name}
+            {...register("name")}
+          />
+          {errors.name ? (
+            <p className="mt-1 text-xs text-danger">{errors.name.message}</p>
+          ) : null}
+        </div>
+
+        <div>
+          <Label htmlFor="firmware_version">Firmware version (optional)</Label>
+          <Input id="firmware_version" {...register("firmware_version")} />
+        </div>
+
+        {submitError ? (
+          <p
+            role="alert"
+            className="rounded-md border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-danger"
+          >
+            {submitError}
+          </p>
         ) : null}
-      </div>
 
-      <div>
-        <Label htmlFor="firmware_version">Firmware version (optional)</Label>
-        <Input id="firmware_version" {...register("firmware_version")} />
-      </div>
-
-      {submitError ? (
-        <p
-          role="alert"
-          className="rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-xs text-danger"
-        >
-          {submitError}
-        </p>
-      ) : null}
-
-      <Button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? "Registering..." : "Register device"}
-      </Button>
-    </form>
+        <Button type="submit" loading={isSubmitting}>
+          {isSubmitting ? "Registering" : "Register device"}
+        </Button>
+      </form>
+    </>
   );
 }
 

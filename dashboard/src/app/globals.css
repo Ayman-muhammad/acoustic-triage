@@ -19,6 +19,9 @@
   --color-primary-hover: var(--color-primary-hover);
   --color-primary-fg:    var(--color-primary-fg);
   --color-primary-soft:  var(--color-primary-soft);
+  --color-primary-glow:  var(--color-primary-glow);
+  --color-accent:        var(--color-accent);
+  --color-accent-soft:   var(--color-accent-soft);
   --color-success:       var(--color-success);
   --color-success-soft:  var(--color-success-soft);
   --color-warning:       var(--color-warning);
@@ -33,17 +36,41 @@
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
   --radius-pill: var(--radius-pill);
 
   --shadow-elevation-1: var(--shadow-elevation-1);
   --shadow-elevation-2: var(--shadow-elevation-2);
   --shadow-elevation-3: var(--shadow-elevation-3);
+  --shadow-elevation-4: var(--shadow-elevation-4);
 
   --duration-instant: var(--motion-instant);
   --duration-fast:    var(--motion-fast);
   --duration-normal:  var(--motion-normal);
+  --duration-slow:    var(--motion-slow);
+  --duration-hero:    var(--motion-hero);
 
   --ease-standard: var(--ease-standard);
   --ease-out:      var(--ease-out);
   --ease-in:       var(--ease-in);
+  --ease-spring:   var(--ease-spring);
+}
+
+/* Named keyframes used by the auth pages and a few motion components.
+   These are the only keyframes in the project. If you add a new animation,
+   add the keyframe here so the project has one inventory of animations. */
+@keyframes gradient-drift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes subtle-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 }

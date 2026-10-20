@@ -7,7 +7,8 @@ export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
     <div
       className={cn(
         "rounded-lg border border-border bg-surface shadow-elevation-1",
-        "transition-shadow duration-fast ease-standard hover:shadow-elevation-2",
+        "transition-[box-shadow,border-color] duration-fast ease-standard",
+        "hover:border-border-strong hover:shadow-elevation-2",
         className
       )}
       {...rest}
@@ -21,7 +22,10 @@ export function CardHeader({
 }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("border-b border-border px-5 py-4", className)}
+      className={cn(
+        "border-b border-border bg-surface-alt px-5 py-3",
+        className
+      )}
       {...rest}
     />
   );
@@ -34,7 +38,10 @@ interface CardTitleProps extends HTMLAttributes<HTMLHeadingElement> {
 export function CardTitle({ className, children, ...rest }: CardTitleProps) {
   return (
     <h3
-      className={cn("text-sm font-semibold text-fg tracking-tight", className)}
+      className={cn(
+        "text-sm font-semibold tracking-tight text-fg",
+        className
+      )}
       {...rest}
     >
       {children}

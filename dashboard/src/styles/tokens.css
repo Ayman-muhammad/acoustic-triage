@@ -3,20 +3,27 @@
  *
  * Everything visual is defined here. Components consume tokens via
  * Tailwind utilities (`bg-surface`, `text-fg-muted`, `shadow-elevation-2`,
- * `duration-fast`). Raw hex/oklch values in components are forbidden.
+ * `duration-fast`) or via CSS variables (`var(--color-primary)`).
  *
  * Motion tokens
  * -------------
- * The project uses three motion durations. Anything longer than 300 ms
- * reads as sluggish in a clinical tool; anything shorter than 100 ms is
- * imperceptible. Every motion has a stated purpose; see DESIGN_SYSTEM.md.
+ *   --motion-instant   : 80ms   button press feedback, hover transitions
+ *   --motion-fast      : 160ms  state changes, tooltip enter/exit
+ *   --motion-normal    : 240ms  page transitions, list entry stagger
+ *   --motion-slow      : 420ms  hero reveals, chart draws
+ *   --motion-hero      : 720ms  hero image pan, gradient drift
  *
- *   --motion-instant   : 80ms  button press feedback, hover transitions
- *   --motion-fast      : 160ms state changes, tooltip enter/exit
- *   --motion-normal    : 240ms page transitions, list entry stagger
+ * The two slow tokens exist only for the auth pages. They are used nowhere
+ * else in the application. This is a deliberate boundary: expressive motion
+ * is a welcome-page phenomenon, not a working-tool phenomenon.
  *
- * Easing: `--ease-standard` for all general motion; `--ease-out` for
- * entrances; `--ease-in` for exits. Do not invent easings per component.
+ * Easing
+ * ------
+ *   --ease-standard : general motion
+ *   --ease-out      : entrances (elements settle into place)
+ *   --ease-in       : exits (elements leave quickly)
+ *   --ease-spring   : gentle overshoot, used sparingly (one place: login
+ *                     card entrance)
  */
 
  @theme {
@@ -38,52 +45,70 @@
   --color-navy-hover:  oklch(28% 0.04 260);
   --color-navy-active: oklch(32% 0.05 260);
 
-  /* --- Primary (action colour) ----------------------------------- */
-  --color-primary:     oklch(55% 0.16 260);
-  --color-primary-hover: oklch(48% 0.17 260);
-  --color-primary-fg:  oklch(99% 0 0);
-  --color-primary-soft: oklch(94% 0.04 260);
+  /* --- Primary action -------------------------------------------- */
+  --color-primary:        oklch(55% 0.16 260);
+  --color-primary-hover:  oklch(48% 0.17 260);
+  --color-primary-fg:     oklch(99% 0 0);
+  --color-primary-soft:   oklch(94% 0.04 260);
+  --color-primary-glow:   oklch(70% 0.14 260);
+
+  /* --- Accent (used ONLY on auth pages and interactive emphasis) -- */
+  --color-accent:         oklch(68% 0.15 25);       /* warm coral */
+  --color-accent-soft:    oklch(94% 0.04 25);
 
   /* --- Semantic status ------------------------------------------ */
-  --color-success:     oklch(58% 0.13 150);
+  --color-success:      oklch(58% 0.13 150);
   --color-success-soft: oklch(94% 0.04 150);
-  --color-warning:     oklch(70% 0.16 80);
+  --color-warning:      oklch(70% 0.16 80);
   --color-warning-soft: oklch(96% 0.05 80);
-  --color-danger:      oklch(55% 0.18 25);
-  --color-danger-soft: oklch(95% 0.04 25);
-  --color-info:        oklch(60% 0.12 230);
-  --color-info-soft:   oklch(94% 0.04 230);
+  --color-danger:       oklch(55% 0.18 25);
+  --color-danger-soft:  oklch(95% 0.04 25);
+  --color-info:         oklch(60% 0.12 230);
+  --color-info-soft:    oklch(94% 0.04 230);
 
   /* --- Borders and dividers ------------------------------------- */
-  --color-border:      oklch(90% 0.008 250);
+  --color-border:        oklch(90% 0.008 250);
   --color-border-strong: oklch(80% 0.01 250);
+
+  /* --- Auth hero gradient --------------------------------------- */
+  /* The gradient is a two-stop mesh: deep navy into a violet-adjacent
+     primary. It appears ONLY on the auth page hero panel, nowhere else. */
+  --gradient-hero-from: oklch(24% 0.06 262);
+  --gradient-hero-via:  oklch(38% 0.12 262);
+  --gradient-hero-to:   oklch(55% 0.16 260);
 
   /* --- Radii ----------------------------------------------------- */
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 10px;
+  --radius-xl: 16px;
   --radius-pill: 9999px;
 
   /* --- Elevation ------------------------------------------------- */
   --shadow-elevation-1: 0 1px 2px oklch(0% 0 0 / 0.05);
   --shadow-elevation-2: 0 1px 3px oklch(0% 0 0 / 0.08), 0 1px 2px oklch(0% 0 0 / 0.06);
   --shadow-elevation-3: 0 4px 12px oklch(0% 0 0 / 0.10), 0 2px 4px oklch(0% 0 0 / 0.06);
+  --shadow-elevation-4: 0 12px 32px oklch(0% 0 0 / 0.12), 0 4px 8px oklch(0% 0 0 / 0.06);
 
-  /* --- Motion ---------------------------------------------------- */
+  /* --- Motion durations ----------------------------------------- */
   --motion-instant: 80ms;
-  --motion-fast: 160ms;
-  --motion-normal: 240ms;
+  --motion-fast:    160ms;
+  --motion-normal:  240ms;
+  --motion-slow:    420ms;
+  --motion-hero:    720ms;
 
+  /* --- Easing --------------------------------------------------- */
   --ease-standard: cubic-bezier(0.2, 0, 0.2, 1);
   --ease-out:      cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in:       cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-spring:   cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* Base resets */
 html, body {
   background: var(--color-canvas);
   color: var(--color-fg);
-  font-feature-settings: "cv11", "ss01";   /* tabular digits in numerics */
+  font-feature-settings: "cv11", "ss01";
 }
 
 *:focus-visible {
@@ -92,7 +117,10 @@ html, body {
   border-radius: var(--radius-sm);
 }
 
-/* Accessibility: reduced motion */
+/* Accessibility: reduced motion.
+   This collapses every animation and transition to 0.001ms, which makes
+   them effectively instant. It is a global override — every animation in
+   the application is disabled when the user has requested reduced motion. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;

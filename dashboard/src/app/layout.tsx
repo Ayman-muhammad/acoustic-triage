@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { ToastProvider } from "@/components/feedback/toast-provider";
 import { MotionProvider } from "@/components/motion/motion-provider";
 
 import "./globals.css";
@@ -17,7 +18,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="min-h-screen bg-canvas text-fg antialiased">
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider>
+          <ToastProvider>{children}</ToastProvider>
+        </MotionProvider>
       </body>
     </html>
   );
