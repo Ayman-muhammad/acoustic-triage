@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/* Map design tokens to Tailwind's theme so utilities resolve. */
+@theme inline {
+  --color-canvas:        var(--color-canvas);
+  --color-surface:       var(--color-surface);
+  --color-surface-alt:   var(--color-surface-alt);
+  --color-surface-hover: var(--color-surface-hover);
+  --color-fg:            var(--color-fg);
+  --color-fg-muted:      var(--color-fg-muted);
+  --color-fg-subtle:     var(--color-fg-subtle);
+  --color-fg-inverse:    var(--color-fg-inverse);
+  --color-navy:          var(--color-navy);
+  --color-navy-fg:       var(--color-navy-fg);
+  --color-navy-hover:    var(--color-navy-hover);
+  --color-navy-active:   var(--color-navy-active);
+  --color-primary:       var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-primary-fg:    var(--color-primary-fg);
+  --color-primary-soft:  var(--color-primary-soft);
+  --color-success:       var(--color-success);
+  --color-success-soft:  var(--color-success-soft);
+  --color-warning:       var(--color-warning);
+  --color-warning-soft:  var(--color-warning-soft);
+  --color-danger:        var(--color-danger);
+  --color-danger-soft:   var(--color-danger-soft);
+  --color-info:          var(--color-info);
+  --color-info-soft:     var(--color-info-soft);
+  --color-border:        var(--color-border);
+  --color-border-strong: var(--color-border-strong);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-pill: var(--radius-pill);
+
+  --shadow-elevation-1: var(--shadow-elevation-1);
+  --shadow-elevation-2: var(--shadow-elevation-2);
+  --shadow-elevation-3: var(--shadow-elevation-3);
+
+  --duration-instant: var(--motion-instant);
+  --duration-fast:    var(--motion-fast);
+  --duration-normal:  var(--motion-normal);
+
+  --ease-standard: var(--ease-standard);
+  --ease-out:      var(--ease-out);
+  --ease-in:       var(--ease-in);
+}

@@ -1,0 +1,103 @@
+/*
+ * A-Triage design tokens.
+ *
+ * Everything visual is defined here. Components consume tokens via
+ * Tailwind utilities (`bg-surface`, `text-fg-muted`, `shadow-elevation-2`,
+ * `duration-fast`). Raw hex/oklch values in components are forbidden.
+ *
+ * Motion tokens
+ * -------------
+ * The project uses three motion durations. Anything longer than 300 ms
+ * reads as sluggish in a clinical tool; anything shorter than 100 ms is
+ * imperceptible. Every motion has a stated purpose; see DESIGN_SYSTEM.md.
+ *
+ *   --motion-instant   : 80ms  button press feedback, hover transitions
+ *   --motion-fast      : 160ms state changes, tooltip enter/exit
+ *   --motion-normal    : 240ms page transitions, list entry stagger
+ *
+ * Easing: `--ease-standard` for all general motion; `--ease-out` for
+ * entrances; `--ease-in` for exits. Do not invent easings per component.
+ */
+
+ @theme {
+  /* --- Surfaces --------------------------------------------------- */
+  --color-canvas:      oklch(98% 0.003 250);
+  --color-surface:     oklch(100% 0 0);
+  --color-surface-alt: oklch(96% 0.005 250);
+  --color-surface-hover: oklch(94% 0.006 250);
+
+  /* --- Foreground ------------------------------------------------ */
+  --color-fg:          oklch(20% 0.02 250);
+  --color-fg-muted:    oklch(45% 0.02 250);
+  --color-fg-subtle:   oklch(60% 0.015 250);
+  --color-fg-inverse:  oklch(99% 0 0);
+
+  /* --- Navigation (deep navy) ------------------------------------ */
+  --color-navy:        oklch(22% 0.04 260);
+  --color-navy-fg:     oklch(96% 0.01 260);
+  --color-navy-hover:  oklch(28% 0.04 260);
+  --color-navy-active: oklch(32% 0.05 260);
+
+  /* --- Primary (action colour) ----------------------------------- */
+  --color-primary:     oklch(55% 0.16 260);
+  --color-primary-hover: oklch(48% 0.17 260);
+  --color-primary-fg:  oklch(99% 0 0);
+  --color-primary-soft: oklch(94% 0.04 260);
+
+  /* --- Semantic status ------------------------------------------ */
+  --color-success:     oklch(58% 0.13 150);
+  --color-success-soft: oklch(94% 0.04 150);
+  --color-warning:     oklch(70% 0.16 80);
+  --color-warning-soft: oklch(96% 0.05 80);
+  --color-danger:      oklch(55% 0.18 25);
+  --color-danger-soft: oklch(95% 0.04 25);
+  --color-info:        oklch(60% 0.12 230);
+  --color-info-soft:   oklch(94% 0.04 230);
+
+  /* --- Borders and dividers ------------------------------------- */
+  --color-border:      oklch(90% 0.008 250);
+  --color-border-strong: oklch(80% 0.01 250);
+
+  /* --- Radii ----------------------------------------------------- */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-pill: 9999px;
+
+  /* --- Elevation ------------------------------------------------- */
+  --shadow-elevation-1: 0 1px 2px oklch(0% 0 0 / 0.05);
+  --shadow-elevation-2: 0 1px 3px oklch(0% 0 0 / 0.08), 0 1px 2px oklch(0% 0 0 / 0.06);
+  --shadow-elevation-3: 0 4px 12px oklch(0% 0 0 / 0.10), 0 2px 4px oklch(0% 0 0 / 0.06);
+
+  /* --- Motion ---------------------------------------------------- */
+  --motion-instant: 80ms;
+  --motion-fast: 160ms;
+  --motion-normal: 240ms;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0.2, 1);
+  --ease-out:      cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in:       cubic-bezier(0.7, 0, 0.84, 0);
+}
+
+/* Base resets */
+html, body {
+  background: var(--color-canvas);
+  color: var(--color-fg);
+  font-feature-settings: "cv11", "ss01";   /* tabular digits in numerics */
+}
+
+*:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Accessibility: reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

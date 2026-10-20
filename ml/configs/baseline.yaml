@@ -1,0 +1,15 @@
+
+experiment_name: baseline
+random_seed: 42
+test_size: 0.20
+validation_size: 0.20
+split_strategy: subject_grouped_when_available
+sampling_rate_hz: 16000
+feature_extraction: mfcc
+classifier: random_forest
+metrics:
+  - precision
+  - recall
+  - f1
+  - confusion_matrix
+
