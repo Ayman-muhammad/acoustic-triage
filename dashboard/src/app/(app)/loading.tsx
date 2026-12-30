@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { wait } from "@testing-library/user-event/dist/cjs/utils/index.js";
 
 export default function Loading() {
   return (

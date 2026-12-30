@@ -27,7 +27,10 @@ export function THead({
   return (
     <thead
       className={cn(
-        "border-b border-border-strong bg-surface-alt",
+        "border-b border-border-strong",
+        // Section tint on the header row; the color is inherited from the
+        // closest tinted ancestor (the page's <Card variant="tinted">).
+        "bg-tint-primary",
         className
       )}
       {...rest}
@@ -59,7 +62,7 @@ export function TR({
       className={cn(
         "border-b border-border last:border-b-0",
         "transition-colors duration-instant ease-standard",
-        "hover:bg-primary-soft/40",
+        "hover:bg-primary-soft/50",
         className
       )}
       {...rest}

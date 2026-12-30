@@ -13,6 +13,7 @@ import type {
   Page,
   TriageRecord,
   User,
+  UserUpdate,
 } from "./types";
 
 export interface SessionContext {
@@ -101,4 +102,15 @@ export const audit = {
     const suffix = qs.size > 0 ? `?${qs.toString()}` : "";
     return apiFetch<Page<AuditEvent>>(`/api/v1/audit${suffix}`, opts(ctx));
   },
+};
+
+export const users = {
+  list: (ctx?: SessionContext) =>
+    apiFetch<Page<User>>("/api/v1/users", opts(ctx)),
+
+  update: (id: string, body: UserUpdate, ctx?: SessionContext) =>
+    apiFetch<User>(`/api/v1/users/${id}`, {
+      ...opts(ctx, { method: "PATCH" }),
+      body,
+    }),
 };

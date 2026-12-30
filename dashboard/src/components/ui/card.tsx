@@ -2,13 +2,29 @@ import type { HTMLAttributes, ReactNode } from "react";
 
 import { cn } from "@/lib/utils/cn";
 
-export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
+type Variant = "surface" | "tinted";
+
+interface CardProps extends HTMLAttributes<HTMLDivElement> {
+  variant?: Variant;
+}
+
+const VARIANT: Record<Variant, string> = {
+  surface: "bg-surface",
+  tinted: "bg-tint-primary"
+};
+
+export function Card({
+  className,
+  variant = "surface",
+  ...rest
+}: CardProps) {
   return (
     <div
       className={cn(
-        "rounded-lg border border-border bg-surface shadow-elevation-1",
+        "rounded-lg border border-border shadow-elevation-1",
         "transition-[box-shadow,border-color] duration-fast ease-standard",
         "hover:border-border-strong hover:shadow-elevation-2",
+        VARIANT[variant],
         className
       )}
       {...rest}

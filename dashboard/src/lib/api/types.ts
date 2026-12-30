@@ -59,6 +59,13 @@ export interface User {
   updated_at: string;
 }
 
+
+export interface UserUpdate {
+  role?: Role;
+  is_active?: boolean;
+  full_name?: string;
+}
+
 export interface Device {
   id: string;
   device_id: string;

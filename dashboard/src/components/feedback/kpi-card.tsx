@@ -16,20 +16,37 @@ interface KpiCardProps {
   children?: ReactNode;
 }
 
-const TONE_BORDER: Record<NonNullable<KpiCardProps["tone"]>, string> = {
-  neutral: "border-border",
-  success: "border-success/30",
-  warning: "border-warning/30",
-  danger: "border-danger/30",
-  info: "border-info/30"
-};
+type KpiTone = NonNullable<KpiCardProps["tone"]>;
 
-const TONE_BG: Record<NonNullable<KpiCardProps["tone"]>, string> = {
-  neutral: "bg-surface",
-  success: "bg-success-soft",
-  warning: "bg-warning-soft",
-  danger: "bg-danger-soft",
-  info: "bg-info-soft"
+const TONE_STYLES: Record<
+  KpiTone,
+  { border: string; background: string; accent: string }
+> = {
+  neutral: {
+    border: "border-border",
+    background: "bg-surface",
+    accent: "border-l-border-strong"
+  },
+  success: {
+    border: "border-success/40",
+    background: "bg-success-soft",
+    accent: "border-l-success"
+  },
+  warning: {
+    border: "border-warning/40",
+    background: "bg-warning-soft",
+    accent: "border-l-warning"
+  },
+  danger: {
+    border: "border-danger/40",
+    background: "bg-danger-soft",
+    accent: "border-l-danger"
+  },
+  info: {
+    border: "border-info/40",
+    background: "bg-info-soft",
+    accent: "border-l-info"
+  }
 };
 
 export function KpiCard({
@@ -42,27 +59,44 @@ export function KpiCard({
   className,
   children
 }: KpiCardProps) {
+  const styles = TONE_STYLES[tone];
+
   return (
     <div
       className={cn(
-        "flex items-start justify-between gap-3 rounded-lg border p-5",
-        "shadow-elevation-1 transition-shadow duration-fast ease-standard hover:shadow-elevation-2",
-        TONE_BORDER[tone],
-        TONE_BG[tone],
+        "flex items-start justify-between gap-3 rounded-lg border border-l-4 p-5",
+        "shadow-elevation-1 transition-all duration-fast ease-standard",
+        "hover:-translate-y-0.5 hover:shadow-elevation-2",
+        styles.border,
+        styles.background,
+        styles.accent,
         className
       )}
     >
       <div className="min-w-0">
-        <p className="text-xs uppercase tracking-wide text-fg-muted">{label}</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">
+          {label}
+        </p>
+
         <p className="mt-1 text-3xl font-semibold tabular-nums tracking-tight text-fg">
           {value}
         </p>
-        {hint ? <p className="mt-1 text-xs text-fg-muted">{hint}</p> : null}
+
+        {hint ? (
+          <p className="mt-1 text-xs text-fg-muted">{hint}</p>
+        ) : null}
+
         {children}
       </div>
+
       {imageSrc ? (
-        <div className="relative h-10 w-10 shrink-0 opacity-80">
-          <Image src={imageSrc} alt={imageAlt ?? ""} fill sizes="40px" />
+        <div className="relative h-10 w-10 shrink-0 opacity-90">
+          <Image
+            src={imageSrc}
+            alt={imageAlt ?? ""}
+            fill
+            sizes="40px"
+          />
         </div>
       ) : null}
     </div>

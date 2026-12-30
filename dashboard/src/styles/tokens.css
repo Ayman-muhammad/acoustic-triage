@@ -1,37 +1,25 @@
+
 /*
  * A-Triage design tokens.
  *
- * Everything visual is defined here. Components consume tokens via
- * Tailwind utilities (`bg-surface`, `text-fg-muted`, `shadow-elevation-2`,
- * `duration-fast`) or via CSS variables (`var(--color-primary)`).
- *
- * Motion tokens
- * -------------
- *   --motion-instant   : 80ms   button press feedback, hover transitions
- *   --motion-fast      : 160ms  state changes, tooltip enter/exit
- *   --motion-normal    : 240ms  page transitions, list entry stagger
- *   --motion-slow      : 420ms  hero reveals, chart draws
- *   --motion-hero      : 720ms  hero image pan, gradient drift
- *
- * The two slow tokens exist only for the auth pages. They are used nowhere
- * else in the application. This is a deliberate boundary: expressive motion
- * is a welcome-page phenomenon, not a working-tool phenomenon.
- *
- * Easing
- * ------
- *   --ease-standard : general motion
- *   --ease-out      : entrances (elements settle into place)
- *   --ease-in       : exits (elements leave quickly)
- *   --ease-spring   : gentle overshoot, used sparingly (one place: login
- *                     card entrance)
+ * Shared visual foundation for the dashboard.
+ * Semantic colors are intentionally strong enough to distinguish
+ * workflow states, alerts, and quality outcomes at a glance.
  */
 
  @theme {
   /* --- Surfaces --------------------------------------------------- */
-  --color-canvas:      oklch(98% 0.003 250);
-  --color-surface:     oklch(100% 0 0);
-  --color-surface-alt: oklch(96% 0.005 250);
+  --color-canvas:        oklch(98% 0.003 250);
+  --color-surface:       oklch(100% 0 0);
+  --color-surface-alt:   oklch(96% 0.005 250);
   --color-surface-hover: oklch(94% 0.006 250);
+
+  /* --- Section tints --------------------------------------------- */
+  --color-tint-primary: oklch(97% 0.015 260);
+  --color-tint-info:    oklch(96% 0.035 230);
+  --color-tint-success: oklch(96% 0.035 150);
+  --color-tint-warning: oklch(97% 0.04 80);
+  --color-tint-danger:  oklch(96% 0.035 25);
 
   /* --- Foreground ------------------------------------------------ */
   --color-fg:          oklch(20% 0.02 250);
@@ -39,7 +27,7 @@
   --color-fg-subtle:   oklch(60% 0.015 250);
   --color-fg-inverse:  oklch(99% 0 0);
 
-  /* --- Navigation (deep navy) ------------------------------------ */
+  /* --- Navigation ----------------------------------------------- */
   --color-navy:        oklch(22% 0.04 260);
   --color-navy-fg:     oklch(96% 0.01 260);
   --color-navy-hover:  oklch(28% 0.04 260);
@@ -49,33 +37,41 @@
   --color-primary:        oklch(55% 0.16 260);
   --color-primary-hover:  oklch(48% 0.17 260);
   --color-primary-fg:     oklch(99% 0 0);
-  --color-primary-soft:   oklch(94% 0.04 260);
+  --color-primary-soft:   oklch(93% 0.055 260);
   --color-primary-glow:   oklch(70% 0.14 260);
 
-  /* --- Accent (used ONLY on auth pages and interactive emphasis) -- */
-  --color-accent:         oklch(68% 0.15 25);       /* warm coral */
-  --color-accent-soft:    oklch(94% 0.04 25);
+  /* --- Accent ---------------------------------------------------- */
+  --color-accent:      oklch(62% 0.19 25);
+  --color-accent-soft: oklch(94% 0.07 25);
 
   /* --- Semantic status ------------------------------------------ */
-  --color-success:      oklch(58% 0.13 150);
-  --color-success-soft: oklch(94% 0.04 150);
-  --color-warning:      oklch(70% 0.16 80);
-  --color-warning-soft: oklch(96% 0.05 80);
-  --color-danger:       oklch(55% 0.18 25);
-  --color-danger-soft:  oklch(95% 0.04 25);
-  --color-info:         oklch(60% 0.12 230);
-  --color-info-soft:    oklch(94% 0.04 230);
+  /* Foreground colors are darker for readable text and icons. */
+  --color-success:      oklch(43% 0.17 150);
+  --color-success-soft: oklch(92% 0.085 150);
+
+  --color-warning:      oklch(48% 0.16 75);
+  --color-warning-soft: oklch(93% 0.10 82);
+
+  --color-danger:       oklch(48% 0.19 25);
+  --color-danger-soft:  oklch(93% 0.085 25);
+
+  --color-info:         oklch(46% 0.15 240);
+  --color-info-soft:    oklch(92% 0.075 235);
 
   /* --- Borders and dividers ------------------------------------- */
-  --color-border:        oklch(90% 0.008 250);
-  --color-border-strong: oklch(80% 0.01 250);
+  --color-border:        oklch(89% 0.012 250);
+  --color-border-strong: oklch(78% 0.02 250);
 
   /* --- Auth hero gradient --------------------------------------- */
-  /* The gradient is a two-stop mesh: deep navy into a violet-adjacent
-     primary. It appears ONLY on the auth page hero panel, nowhere else. */
   --gradient-hero-from: oklch(24% 0.06 262);
   --gradient-hero-via:  oklch(38% 0.12 262);
   --gradient-hero-to:   oklch(55% 0.16 260);
+
+  /* --- Chart gradients ------------------------------------------ */
+  --chart-line-from:    oklch(55% 0.16 260);
+  --chart-line-to:      oklch(62% 0.19 25);
+  --chart-fill-top:     oklch(55% 0.16 260 / 0.28);
+  --chart-fill-bottom:  oklch(55% 0.16 260 / 0);
 
   /* --- Radii ----------------------------------------------------- */
   --radius-sm: 4px;
@@ -105,7 +101,8 @@
 }
 
 /* Base resets */
-html, body {
+html,
+body {
   background: var(--color-canvas);
   color: var(--color-fg);
   font-feature-settings: "cv11", "ss01";
@@ -117,15 +114,22 @@ html, body {
   border-radius: var(--radius-sm);
 }
 
-/* Accessibility: reduced motion.
-   This collapses every animation and transition to 0.001ms, which makes
-   them effectively instant. It is a global override — every animation in
-   the application is disabled when the user has requested reduced motion. */
+/*
+ * DEMO OVERRIDE — prefers-reduced-motion
+ *
+ * This remains disabled for the supervisor demo.
+ * Restore the media query before production deployment.
+ */
+
+/*
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
 }
+*/

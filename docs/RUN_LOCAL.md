@@ -11,4 +11,4 @@ cd ~/acoustic-triage/backend && source .venv/Scripts/activate && uvicorn app.mai
 3. npm run typecheck
 4. npm run lint
 5. npm test -- --run
-6. npm run build 
+6. npm run build && npm run dev

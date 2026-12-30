@@ -5,7 +5,6 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -22,12 +21,15 @@ function bucketByHour(
   observations: Observation[]
 ): Array<{ hour: string; count: number }> {
   const buckets = new Map<string, number>();
+
   for (const obs of observations) {
     const d = new Date(obs.observed_at);
     d.setMinutes(0, 0, 0);
     const key = d.toISOString();
+
     buckets.set(key, (buckets.get(key) ?? 0) + 1);
   }
+
   return [...buckets.entries()]
     .sort(([a], [b]) => (a < b ? -1 : 1))
     .map(([hour, count]) => ({
@@ -41,79 +43,141 @@ function bucketByHour(
 }
 
 function formatCount(value: unknown): [string, string] {
-  if (value === undefined || value === null) return ["—", "Observations"];
+  if (value === undefined || value === null) {
+    return ["—", "Observations"];
+  }
+
   return [String(value), "Observations"];
 }
 
-// Bar colors cycle through the design-system accents so the chart reads as
-// a palette rather than a single flat fill. Do not invent new colors here.
-const BAR_COLORS = [
-  "var(--color-primary)",
-  "var(--color-info)",
-  "var(--color-success)",
-  "var(--color-warning)",
-  "var(--color-accent)"
-];
+const CHART_BLUE = "#2563EB";
+const CHART_BLUE_HOVER = "#1D4ED8";
+const GRID_COLOR = "#D8E1EF";
+const AXIS_COLOR = "#334155";
 
 export function ObservationsChart({ observations }: Props) {
   const data = bucketByHour(observations);
 
   return (
-    <figure>
+    <figure className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-sm font-semibold text-fg">
+            Incoming observations
+          </p>
+          <p className="mt-0.5 text-xs text-fg-muted">
+            Activity grouped by hour
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5">
+          <span className="h-2.5 w-2.5 rounded-sm bg-blue-600" />
+          <span className="text-xs font-semibold text-blue-800">
+            Observation count
+          </span>
+        </div>
+      </div>
+
       <motion.div
-        className="h-72 w-full"
+        className="h-80 w-full"
         role="img"
         aria-label={`Bar chart of observations per hour across ${data.length} time buckets`}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
       >
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={data}
-            margin={{ top: 8, right: 24, left: 8, bottom: 24 }}
+            margin={{ top: 16, right: 20, left: 4, bottom: 32 }}
+            barCategoryGap="22%"
           >
-            <CartesianGrid stroke="var(--color-border)" strokeDasharray="3 3" />
+            <CartesianGrid
+              vertical={false}
+              stroke={GRID_COLOR}
+              strokeDasharray="4 5"
+            />
+
             <XAxis
               dataKey="hour"
-              tick={{ fontSize: 11 }}
+              interval="preserveStartEnd"
+              minTickGap={28}
+              tick={{
+                fontSize: 11,
+                fill: AXIS_COLOR
+              }}
+              tickLine={false}
+              axisLine={{ stroke: GRID_COLOR }}
+              tickMargin={10}
               label={{
-                value: "Hour",
+                value: "Observation time",
                 position: "insideBottom",
-                offset: -16,
-                fontSize: 11
+                offset: -22,
+                fontSize: 11,
+                fill: AXIS_COLOR
               }}
             />
+
             <YAxis
               allowDecimals={false}
-              tick={{ fontSize: 11 }}
+              width={42}
+              tick={{
+                fontSize: 11,
+                fill: AXIS_COLOR
+              }}
+              tickLine={false}
+              axisLine={false}
+              tickMargin={8}
               label={{
-                value: "Observations",
+                value: "Count",
                 angle: -90,
                 position: "insideLeft",
-                fontSize: 11
+                fontSize: 11,
+                fill: AXIS_COLOR
               }}
             />
+
             <Tooltip
               formatter={formatCount}
               labelFormatter={(label) => `Hour starting ${String(label)}`}
+              cursor={{ fill: "#DBEAFE", opacity: 0.55 }}
               contentStyle={{
-                background: "var(--color-surface)",
-                border: "1px solid var(--color-border)",
-                borderRadius: 8,
+                background: "#FFFFFF",
+                border: "1px solid #BFDBFE",
+                borderRadius: 10,
+                boxShadow: "0 8px 24px rgba(15, 23, 42, 0.12)",
+                padding: "10px 14px",
                 fontSize: 12
               }}
+              labelStyle={{
+                color: "#1E293B",
+                fontWeight: 700,
+                marginBottom: 4
+              }}
+              itemStyle={{
+                color: CHART_BLUE,
+                fontWeight: 700
+              }}
             />
-            <Bar dataKey="count" radius={[6, 6, 0, 0]}>
-              {data.map((_, idx) => (
-                <Cell key={idx} fill={BAR_COLORS[idx % BAR_COLORS.length]} />
-              ))}
-            </Bar>
+
+            <Bar
+              dataKey="count"
+              name="Observations"
+              fill={CHART_BLUE}
+              activeBar={{ fill: CHART_BLUE_HOVER }}
+              radius={[6, 6, 0, 0]}
+              maxBarSize={42}
+              minPointSize={3}
+              animationDuration={1000}
+              animationEasing="ease-out"
+            />
           </BarChart>
         </ResponsiveContainer>
       </motion.div>
-      <figcaption className="mt-2 text-xs text-fg-muted">
-        Observations per hour. Y axis: count. X axis: hour (local time).
+
+      <figcaption className="text-xs text-fg-muted">
+        Each bar represents the number of observations received during an hour.
+        Hover over a bar to inspect its exact count.
       </figcaption>
     </figure>
   );
